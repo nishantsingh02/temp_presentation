@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visible Light — An Interactive Journey</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --white: #FFFFFF;
+    --cream: #FAFAF8;
+    --light: #F3F2EE;
+    --mid: #E8E5DE;
+    --ink: #1A1814;
+    --ink2: #4A4640;
+    --ink3: #8A8580;
+    --violet: #7B2FFF;
+    --indigo: #3B5BFF;
+    --blue: #1A9FFF;
+    --cyan: #06C8D8;
+    --green: #22C55E;
+    --yellow: #FACC15;
+    --orange: #F97316;
+    --red: #EF4444;
+    --accent: #FF6B35;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 18px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+  }
+  .nav-links {
+    display: flex; gap: 32px; list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none; color: var(--ink2);
+    font-size: 0.85rem; font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+
+  /* ─── SECTIONS ────────────────────────────── */
+  section {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 100px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--ink3);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 4.5vw, 3.2rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+
+  h3 {
+    font-size: 1rem; font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  p {
+    font-size: 1.05rem; line-height: 1.7;
+    color: var(--ink2); max-width: 52ch;
+  }
+
+  .divider {
+    width: 40px; height: 2px;
+    background: var(--ink);
+    margin: 32px auto;
+    border-radius: 2px;
+  }
+
+  /* ─── HERO ─────────────────────────────────── */
+  #hero {
+    background: var(--white);
+    text-align: center;
+    gap: 0;
+  }
+
+  .hero-subtitle {
+    font-size: 1.1rem; color: var(--ink3);
+    max-width: 45ch; text-align: center;
+    line-height: 1.6; margin: 0 auto 56px;
+  }
+
+  /* Prism canvas */
+  #prism-canvas {
+    width: 100%; max-width: 780px;
+    height: 280px;
+    display: block;
+    border-radius: 20px;
+    background: var(--light);
+    border: 1px solid var(--mid);
+  }
+
+  .scroll-hint {
+    margin-top: 56px;
+    font-size: 0.8rem; color: var(--ink3);
+    display: flex; align-items: center; gap: 8px;
+    letter-spacing: 0.06em;
+  }
+  .scroll-arrow {
+    width: 20px; height: 20px;
+    border-right: 2px solid var(--ink3);
+    border-bottom: 2px solid var(--ink3);
+    transform: rotate(45deg);
+    animation: bounce 1.6s ease infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: rotate(45deg) translateY(0); }
+    50% { transform: rotate(45deg) translateY(5px); }
+  }
+
+  /* ─── SPECTRUM ─────────────────────────────── */
+  #spectrum {
+    background: var(--cream);
+    gap: 0;
+  }
+  #spectrum .content { width: 100%; max-width: 900px; }
+
+  .spectrum-bar-wrap {
+    margin: 48px 0 24px;
+    position: relative;
+  }
+
+  .spectrum-bar {
+    width: 100%; height: 56px;
+    border-radius: 100px;
+    background: linear-gradient(90deg,
+      #7B2FFF 0%, #3B5BFF 16.6%, #1A9FFF 33.3%,
+      #22C55E 50%, #FACC15 66.6%, #F97316 83.3%, #EF4444 100%);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.1);
+    position: relative;
+    cursor: crosshair;
+  }
+
+  .spectrum-cursor {
+    position: absolute; top: -16px; bottom: -16px;
+    width: 3px; border-radius: 4px;
+    background: var(--ink);
+    pointer-events: none;
+    transition: left 0.05s;
+  }
+  .spectrum-cursor::after {
+    content: '';
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 16px; height: 16px;
+    background: white;
+    border-radius: 50%;
+    border: 3px solid var(--ink);
+  }
+
+  .color-info {
+    margin-top: 20px;
+    display: flex; align-items: center; gap: 20px;
+    padding: 20px 28px;
+    background: white;
+    border-radius: 16px;
+    border: 1px solid var(--mid);
+    box-shadow: 0 2px 16px rgba(0,0,0,0.05);
+    transition: all 0.3s;
+    min-height: 80px;
+  }
+
+  .color-dot {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: background 0.3s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+  .color-details { flex: 1; }
+  .color-name { font-size: 1.3rem; font-weight: 600; margin-bottom: 2px; transition: color 0.3s; }
+  .color-nm { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--ink3); }
+
+  .color-cards {
+    display: grid; grid-template-columns: repeat(7,1fr); gap: 8px;
+    margin-top: 20px;
+  }
+  .color-card {
+    border-radius: 12px;
+    height: 80px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
+    padding-bottom: 10px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-size: 0.68rem; font-weight: 600;
+    color: white;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+  .color-card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(0,0,0,0.18); }
+
+  /* ─── WAVE SIM ─────────────────────────────── */
+  #wave {
+    background: var(--white);
+  }
+
+  .wave-controls {
+    display: flex; gap: 24px; align-items: center;
+    flex-wrap: wrap; margin: 32px 0;
+  }
+
+  .control-group { display: flex; flex-direction: column; gap: 6px; }
+  .control-group label {
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--ink3);
+  }
+  .control-group span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem; color: var(--ink);
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 180px; height: 4px;
+    border-radius: 4px;
+    background: var(--mid);
+    outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--ink);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  #wave-canvas {
+    width: 100%; max-width: 800px; height: 220px;
+    border-radius: 16px;
+    background: var(--light);
+    border: 1px solid var(--mid);
+    display: block;
+  }
+
+  /* ─── EYE SECTION ─────────────────────────── */
+  #eye-section {
+    background: var(--cream);
+  }
+
+  #eye-canvas {
+    width: 100%; max-width: 700px; height: 340px;
+    border-radius: 20px;
+    background: white;
+    border: 1px solid var(--mid);
+    box-shadow: 0 4px 32px rgba(0,0,0,0.06);
+    display: block;
+    margin: 40px 0;
+  }
+
+  .eye-facts {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 16px; width: 100%; max-width: 700px;
+  }
+  .fact-card {
+    background: white; border: 1px solid var(--mid);
+    border-radius: 16px; padding: 24px 20px;
+    text-align: center;
+  }
+  .fact-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem; margin-bottom: 4px;
+  }
+  .fact-card p { font-size: 0.82rem; max-width: none; }
+
+  /* ─── REFRACTION ─────────────────────────── */
+  #refraction {
+    background: var(--white);
+  }
+  #refraction-canvas {
+    width: 100%; max-width: 760px; height: 380px;
+    border-radius: 20px;
+    background: var(--light);
+    border: 1px solid var(--mid);
+    display: block;
+    margin: 40px 0;
+    cursor: pointer;
+  }
+
+  /* ─── FACTS ───────────────────────────────── */
+  #facts {
+    background: var(--ink);
+    color: white;
+  }
+  #facts .label { color: rgba(255,255,255,0.4); }
+  #facts h2 { color: white; }
+
+  .facts-grid {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 1px; background: rgba(255,255,255,0.1);
+    border-radius: 20px; overflow: hidden;
+    width: 100%; max-width: 900px;
+    margin-top: 56px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .fact-item {
+    background: var(--ink);
+    padding: 40px 32px;
+    transition: background 0.25s;
+  }
+  .fact-item:hover { background: #2A2620; }
+  .fact-item .num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3.5rem;
+    line-height: 1;
+    color: rgba(255,255,255,0.12);
+    margin-bottom: 16px;
+  }
+  .fact-item h3 { color: white; margin-bottom: 10px; }
+  .fact-item p { color: rgba(255,255,255,0.55); font-size: 0.92rem; max-width: none; }
+
+  /* ─── FOOTER ──────────────────────────────── */
+  footer {
+    background: var(--white);
+    text-align: center;
+    padding: 48px;
+    border-top: 1px solid var(--mid);
+    color: var(--ink3);
+    font-size: 0.85rem;
+  }
+
+  /* ─── FADE IN ─────────────────────────────── */
+  .fade-in {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 700px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    section { padding: 90px 20px 60px; }
+    .color-cards { grid-template-columns: repeat(4,1fr); }
+    .eye-facts, .facts-grid { grid-template-columns: 1fr 1fr; }
+    .wave-controls { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Visible Light</div>
+  <ul class="nav-links">
+    <li><a href="#spectrum">Spectrum</a></li>
+    <li><a href="#wave">Waves</a></li>
+    <li><a href="#eye-section">The Eye</a></li>
+    <li><a href="#refraction">Refraction</a></li>
+    <li><a href="#facts">Facts</a></li>
+  </ul>
+</nav>
+
+<!-- ══ HERO ══════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="label fade-in">Physics of Light</div>
+  <h1 class="fade-in">The Light<br><em>You Can See</em></h1>
+  <p class="hero-subtitle fade-in">
+    Visible light is a tiny slice of the electromagnetic spectrum — the only part your eyes can detect. Explore it through live simulations below.
+  </p>
+  <canvas id="prism-canvas" class="fade-in"></canvas>
+  <div class="scroll-hint fade-in">
+    <span>Scroll to explore</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ══ SPECTRUM ═══════════════════════════════════════════ -->
+<section id="spectrum">
+  <div class="content">
+    <div class="label fade-in">01 — Interactive Spectrum</div>
+    <h2 class="fade-in">Drag across the rainbow</h2>
+    <p class="fade-in">Slide your cursor along the spectrum to explore each color's wavelength. Violet is the shortest and most energetic; red is the longest.</p>
+    <div class="spectrum-bar-wrap fade-in">
+      <div class="spectrum-bar" id="spec-bar">
+        <div class="spectrum-cursor" id="spec-cursor" style="left:50%"></div>
+      </div>
+    </div>
+    <div class="color-info fade-in" id="color-info">
+      <div class="color-dot" id="color-dot" style="background:#22C55E"></div>
+      <div class="color-details">
+        <div class="color-name" id="color-name">Green</div>
+        <div class="color-nm" id="color-nm">500–565 nm · 530 THz · Move the cursor above ↑</div>
+      </div>
+    </div>
+    <div class="color-cards fade-in" id="color-cards"></div>
+  </div>
+</section>
+
+<!-- ══ WAVE SIM ════════════════════════════════════════════ -->
+<section id="wave">
+  <div class="label fade-in">02 — Wave Simulation</div>
+  <h2 class="fade-in">Wavelength &amp; Frequency</h2>
+  <p class="fade-in">Adjust the wavelength slider to see how color relates to wave shape. Shorter wavelengths = higher frequency = more energy.</p>
+  <canvas id="wave-canvas" class="fade-in"></canvas>
+  <div class="wave-controls fade-in">
+    <div class="control-group">
+      <label>Wavelength</label>
+      <input type="range" id="wl-slider" min="380" max="700" value="530">
+      <span id="wl-val">530 nm</span>
+    </div>
+    <div class="control-group">
+      <label>Amplitude</label>
+      <input type="range" id="amp-slider" min="10" max="80" value="50">
+      <span id="amp-val">50</span>
+    </div>
+    <div class="control-group">
+      <label>Color</label>
+      <span id="wave-color-name" style="font-size:1rem;font-weight:600">Green</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══ EYE ════════════════════════════════════════════════ -->
+<section id="eye-section">
+  <div class="label fade-in">03 — The Human Eye</div>
+  <h2 class="fade-in">How you see light</h2>
+  <p class="fade-in">Light enters through the cornea, is focused by the lens, and hits the retina — where rods and cones convert photons into electrical signals.</p>
+  <canvas id="eye-canvas" class="fade-in"></canvas>
+  <div class="eye-facts fade-in">
+    <div class="fact-card">
+      <div class="fact-num" style="color:var(--violet)">120M</div>
+      <h3>Rod cells</h3>
+      <p>Detect brightness and motion in dim light conditions</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-num" style="color:var(--orange)">6M</div>
+      <h3>Cone cells</h3>
+      <p>Sense red, green, and blue — combined for all colors</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-num" style="color:var(--cyan)">10M</div>
+      <h3>Colors seen</h3>
+      <p>Distinct shades the human eye can distinguish</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ REFRACTION ══════════════════════════════════════════ -->
+<section id="refraction">
+  <div class="label fade-in">04 — Live Prism</div>
+  <h2 class="fade-in">Refraction &amp; Dispersion</h2>
+  <p class="fade-in">Click anywhere on the canvas to change the angle of the incoming light beam. Watch how the prism splits white light into its full spectrum.</p>
+  <canvas id="refraction-canvas" class="fade-in"></canvas>
+  <p style="font-size:0.85rem;color:var(--ink3);text-align:center" class="fade-in">
+    👆 Click to change the beam angle
+  </p>
+</section>
+
+<!-- ══ FACTS ═══════════════════════════════════════════════ -->
+<section id="facts">
+  <div class="label fade-in">05 — Did You Know?</div>
+  <h2 class="fade-in" style="color:white;text-align:center">Six things about light</h2>
+  <div class="facts-grid fade-in">
+    <div class="fact-item">
+      <div class="num">01</div>
+      <h3>8 minutes 20 sec</h3>
+      <p>The time sunlight takes to travel 150 million km from the Sun to reach Earth.</p>
+    </div>
+    <div class="fact-item">
+      <div class="num">02</div>
+      <h3>299,792 km/s</h3>
+      <p>The speed of light in a vacuum — the fastest anything in the universe can travel.</p>
+    </div>
+    <div class="fact-item">
+      <div class="num">03</div>
+      <h3>380–700 nm</h3>
+      <p>The narrow visible window in an EM spectrum that spans from radio waves to gamma rays.</p>
+    </div>
+    <div class="fact-item">
+      <div class="num">04</div>
+      <h3>White = all colors</h3>
+      <p>White light is a mixture of every visible wavelength. A prism splits them apart.</p>
+    </div>
+    <div class="fact-item">
+      <div class="num">05</div>
+      <h3>Bees see UV</h3>
+      <p>Many insects see ultraviolet light, revealing flower patterns invisible to humans.</p>
+    </div>
+    <div class="fact-item">
+      <div class="num">06</div>
+      <h3>E = hν</h3>
+      <p>Planck's law: energy of light is directly proportional to its frequency, not intensity.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Visible Light — An Interactive Science Experience &nbsp;·&nbsp; Wavelengths 380–700 nm
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════
+function lerp(a,b,t){ return a+(b-a)*t; }
+function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)); }
+
+// wavelength → RGB
+function wlToRGB(wl) {
+  let r,g,b;
+  if(wl>=380&&wl<440){r=(440-wl)/60;g=0;b=1;}
+  else if(wl<490){r=0;g=(wl-440)/50;b=1;}
+  else if(wl<510){r=0;g=1;b=(510-wl)/20;}
+  else if(wl<580){r=(wl-510)/70;g=1;b=0;}
+  else if(wl<645){r=1;g=(645-wl)/65;b=0;}
+  else{r=1;g=0;b=0;}
+  // intensity falloff
+  let f=1;
+  if(wl>=380&&wl<420)f=0.3+0.7*(wl-380)/40;
+  else if(wl>=700&&wl<=780)f=0.3+0.7*(780-wl)/80;
+  return [Math.round(r*f*255),Math.round(g*f*255),Math.round(b*f*255)];
+}
+function wlToCSS(wl){const [r,g,b]=wlToRGB(wl);return `rgb(${r},${g},${b})`;}
+
+const COLORS = [
+  {name:'Violet', nm:'380–450', hz:'668–789 THz', wl:415, hex:'#7B2FFF'},
+  {name:'Indigo', nm:'450–465', hz:'645–668 THz', wl:458, hex:'#3B5BFF'},
+  {name:'Blue',   nm:'465–495', hz:'606–645 THz', wl:480, hex:'#1A9FFF'},
+  {name:'Green',  nm:'495–570', hz:'526–606 THz', wl:532, hex:'#22C55E'},
+  {name:'Yellow', nm:'570–590', hz:'508–526 THz', wl:580, hex:'#FACC15'},
+  {name:'Orange', nm:'590–625', hz:'480–508 THz', wl:607, hex:'#F97316'},
+  {name:'Red',    nm:'625–700', hz:'400–480 THz', wl:662, hex:'#EF4444'},
+];
+
+// ═══════════════════════════════════════════════
+// HERO PRISM ANIMATION
+// ═══════════════════════════════════════════════
+(function(){
+  const canvas = document.getElementById('prism-canvas');
+  const ctx = canvas.getContext('2d');
+  let t=0, W, H;
+
+  function resize(){
+    const r=canvas.getBoundingClientRect();
+    W=canvas.width=r.width*devicePixelRatio;
+    H=canvas.height=r.height*devicePixelRatio;
+    ctx.scale(devicePixelRatio,devicePixelRatio);
+  }
+  resize();
+  window.addEventListener('resize',()=>{ctx.resetTransform();resize();});
+
+  function drawPrism(){
+    const cw=W/devicePixelRatio, ch=H/devicePixelRatio;
+    ctx.clearRect(0,0,cw,ch);
+
+    const px=cw/2, py=ch*0.05;
+    const pw=120, ph=170;
+
+    // Prism triangle
+    ctx.beginPath();
+    ctx.moveTo(px, py+10);
+    ctx.lineTo(px-pw, py+ph);
+    ctx.lineTo(px+pw, py+ph);
+    ctx.closePath();
+    ctx.fillStyle='rgba(220,225,240,0.7)';
+    ctx.fill();
+    ctx.strokeStyle='rgba(100,120,180,0.3)';
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+
+    // Incoming white beam
+    const beamX = px - pw - 50 + Math.sin(t*0.4)*12;
+    const beamY1 = py + ph*0.3;
+    const beamY2 = py + ph*0.7;
+    ctx.beginPath();
+    ctx.moveTo(beamX - 80, (beamY1+beamY2)/2);
+    ctx.lineTo(px - pw*0.5 + 10, (beamY1+beamY2)/2);
+    ctx.strokeStyle='rgba(180,180,200,0.8)';
+    ctx.lineWidth=3;
+    ctx.stroke();
+
+    // White label
+    ctx.fillStyle='rgba(100,100,130,0.7)';
+    ctx.font='500 11px DM Sans, sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText('WHITE LIGHT',beamX-40,(beamY1+beamY2)/2-12);
+
+    // Dispersed rays
+    const rayStart={x:px+pw*0.2, y:py+ph*0.85};
+    const wls=[410,450,480,520,560,590,630,660,695];
+    const angles=[-0.5,-0.35,-0.2,-0.06,0.08,0.22,0.34,0.44,0.52];
+    const rayLen=160;
+
+    wls.forEach((wl,i)=>{
+      const ang=angles[i];
+      const ex=rayStart.x+Math.cos(ang)*rayLen+Math.sin(t*0.6+i*0.3)*5;
+      const ey=rayStart.y+Math.sin(ang)*rayLen+Math.cos(t*0.5+i*0.4)*5;
+      const [r,g,b]=wlToRGB(wl);
+      ctx.beginPath();
+      ctx.moveTo(rayStart.x,rayStart.y);
+      ctx.lineTo(ex,ey);
+      ctx.strokeStyle=`rgba(${r},${g},${b},0.85)`;
+      ctx.lineWidth=3.5;
+      ctx.stroke();
+    });
+
+    // Refraction point dot
+    ctx.beginPath();
+    ctx.arc(rayStart.x,rayStart.y,5,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,0.9)';
+    ctx.fill();
+
+    // Floating wavelength label that moves
+    const labelWl = 380+((Math.sin(t*0.3)+1)/2)*320;
+    const [lr,lg,lb]=wlToRGB(labelWl);
+    ctx.fillStyle=`rgba(${lr},${lg},${lb},0.9)`;
+    ctx.font='bold 12px JetBrains Mono, monospace';
+    ctx.textAlign='right';
+    ctx.fillText(`${Math.round(labelWl)} nm`, cw-30, 28);
+
+    t+=0.02;
+    requestAnimationFrame(drawPrism);
+  }
+  drawPrism();
+})();
+
+// ═══════════════════════════════════════════════
+// SPECTRUM BAR
+// ═══════════════════════════════════════════════
+(function(){
+  const bar=document.getElementById('spec-bar');
+  const cursor=document.getElementById('spec-cursor');
+  const dot=document.getElementById('color-dot');
+  const nameEl=document.getElementById('color-name');
+  const nmEl=document.getElementById('color-nm');
+
+  function update(pct){
+    cursor.style.left=`${clamp(pct*100,1,99)}%`;
+    const wl=380+pct*320;
+    const css=wlToCSS(wl);
+    dot.style.background=css;
+    // find closest color
+    let best=COLORS[0],bestD=999;
+    COLORS.forEach(c=>{const d=Math.abs(c.wl-wl);if(d<bestD){bestD=d;best=c;}});
+    nameEl.textContent=best.name;
+    nameEl.style.color=best.hex;
+    nmEl.textContent=`${Math.round(wl)} nm · ${best.hz} · ${best.name} light`;
+  }
+
+  function onMove(e){
+    const r=bar.getBoundingClientRect();
+    const x=('touches' in e?e.touches[0].clientX:e.clientX)-r.left;
+    update(clamp(x/r.width,0,1));
+  }
+
+  let down=false;
+  bar.addEventListener('mousedown',e=>{down=true;onMove(e);});
+  bar.addEventListener('touchstart',e=>{down=true;onMove(e);},{passive:true});
+  window.addEventListener('mousemove',e=>{if(down)onMove(e);});
+  window.addEventListener('touchmove',e=>{if(down)onMove(e);},{passive:true});
+  window.addEventListener('mouseup',()=>down=false);
+  window.addEventListener('touchend',()=>down=false);
+  bar.addEventListener('click',onMove);
+  update(0.47);
+
+  // Color cards
+  const cards=document.getElementById('color-cards');
+  COLORS.forEach(c=>{
+    const d=document.createElement('div');
+    d.className='color-card';
+    d.style.background=c.hex;
+    d.innerHTML=`<span>${c.name}</span>`;
+    d.title=c.nm+' nm';
+    d.addEventListener('click',()=>{
+      const pct=(c.wl-380)/320;
+      update(pct);
+    });
+    cards.appendChild(d);
+  });
+})();
+
+// ═══════════════════════════════════════════════
+// WAVE SIMULATION
+// ═══════════════════════════════════════════════
+(function(){
+  const canvas=document.getElementById('wave-canvas');
+  const ctx=canvas.getContext('2d');
+  const slider=document.getElementById('wl-slider');
+  const ampSlider=document.getElementById('amp-slider');
+  const wlVal=document.getElementById('wl-val');
+  const ampVal=document.getElementById('amp-val');
+  const wcName=document.getElementById('wave-color-name');
+  let t=0, W, H;
+
+  function resize(){
+    const r=canvas.getBoundingClientRect();
+    W=canvas.width=r.width*devicePixelRatio;
+    H=canvas.height=r.height*devicePixelRatio;
+    ctx.scale(devicePixelRatio,devicePixelRatio);
+  }
+  resize();
+  window.addEventListener('resize',()=>{ctx.resetTransform();resize();});
+
+  function draw(){
+    const cw=W/devicePixelRatio, ch=H/devicePixelRatio;
+    const wl=parseInt(slider.value);
+    const amp=parseInt(ampSlider.value);
+    const [r,g,b]=wlToRGB(wl);
+    const css=`rgb(${r},${g},${b})`;
+
+    ctx.clearRect(0,0,cw,ch);
+
+    // Grid lines
+    ctx.strokeStyle='rgba(0,0,0,0.05)';
+    ctx.lineWidth=1;
+    for(let y=0;y<ch;y+=40){
+      ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cw,y);ctx.stroke();
+    }
+
+    // Center axis
+    ctx.strokeStyle='rgba(0,0,0,0.12)';
+    ctx.lineWidth=1;
+    ctx.setLineDash([6,4]);
+    ctx.beginPath();ctx.moveTo(0,ch/2);ctx.lineTo(cw,ch/2);ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Wave
+    const freq = (700-wl)/320*2.5+0.5; // higher freq for shorter wl
+    const speed=t;
+
+    // Glow layer
+    ctx.beginPath();
+    for(let x=0;x<cw;x++){
+      const y=ch/2+amp*Math.sin(2*Math.PI*freq*(x/cw)+speed);
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle=`rgba(${r},${g},${b},0.15)`;
+    ctx.lineWidth=14;
+    ctx.stroke();
+
+    // Main wave
+    ctx.beginPath();
+    for(let x=0;x<cw;x++){
+      const y=ch/2+amp*Math.sin(2*Math.PI*freq*(x/cw)+speed);
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle=css;
+    ctx.lineWidth=3.5;
+    ctx.stroke();
+
+    // Moving particle dot on wave
+    const px=(t*80)%cw;
+    const py=ch/2+amp*Math.sin(2*Math.PI*freq*(px/cw)+speed);
+    ctx.beginPath();
+    ctx.arc(px,py,7,0,Math.PI*2);
+    ctx.fillStyle='white';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(px,py,5,0,Math.PI*2);
+    ctx.fillStyle=css;
+    ctx.fill();
+
+    // Wavelength annotation
+    const period=cw/freq;
+    const mark1=cw/2-period/2;
+    const mark2=cw/2+period/2;
+    const wy=ch/2+amp+28;
+    ctx.strokeStyle='rgba(0,0,0,0.3)';
+    ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(mark1,wy-6);ctx.lineTo(mark1,wy+6);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(mark2,wy-6);ctx.lineTo(mark2,wy+6);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(mark1,wy);ctx.lineTo(mark2,wy);ctx.stroke();
+    ctx.fillStyle='rgba(0,0,0,0.5)';
+    ctx.font='500 11px JetBrains Mono,monospace';
+    ctx.textAlign='center';
+    ctx.fillText('λ = '+wl+' nm',(mark1+mark2)/2,wy+16);
+
+    // Amplitude annotation
+    ctx.strokeStyle='rgba(0,0,0,0.2)';
+    ctx.lineWidth=1;
+    ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(cw-28,ch/2);ctx.lineTo(cw-28,ch/2-amp);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(0,0,0,0.4)';
+    ctx.font='10px JetBrains Mono,monospace';
+    ctx.textAlign='right';
+    ctx.fillText('A',cw-34,ch/2-amp/2);
+
+    t+=0.04;
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  function update(){
+    const wl=slider.value;
+    wlVal.textContent=wl+' nm';
+    ampVal.textContent=ampSlider.value;
+    let best=COLORS[0],bestD=999;
+    COLORS.forEach(c=>{const d=Math.abs(c.wl-wl);if(d<bestD){bestD=d;best=c;}});
+    wcName.textContent=best.name;
+    wcName.style.color=best.hex;
+  }
+  slider.addEventListener('input',update);
+  ampSlider.addEventListener('input',update);
+  update();
+})();
+
+// ═══════════════════════════════════════════════
+// EYE DIAGRAM ANIMATION
+// ═══════════════════════════════════════════════
+(function(){
+  const canvas=document.getElementById('eye-canvas');
+  const ctx=canvas.getContext('2d');
+  let t=0, W, H;
+
+  function resize(){
+    const r=canvas.getBoundingClientRect();
+    W=canvas.width=r.width*devicePixelRatio;
+    H=canvas.height=r.height*devicePixelRatio;
+    ctx.scale(devicePixelRatio,devicePixelRatio);
+  }
+  resize();
+  window.addEventListener('resize',()=>{ctx.resetTransform();resize();});
+
+  function draw(){
+    const cw=W/devicePixelRatio, ch=H/devicePixelRatio;
+    ctx.clearRect(0,0,cw,ch);
+
+    const cx=cw/2, cy=ch/2;
+    const eyeW=cw*0.7, eyeH=ch*0.6;
+
+    // Eye white (sclera)
+    ctx.beginPath();
+    ctx.ellipse(cx,cy,eyeW/2,eyeH/2,0,0,Math.PI*2);
+    ctx.fillStyle='rgba(248,245,240,1)';
+    ctx.fill();
+    ctx.strokeStyle='rgba(180,170,160,0.5)';
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+
+    // Iris
+    const irisR=eyeH*0.37;
+    const pupilOffset=Math.sin(t*0.3)*8;
+    const grd=ctx.createRadialGradient(cx+pupilOffset,cy,0,cx+pupilOffset,cy,irisR);
+    grd.addColorStop(0,'#3a6b8a');
+    grd.addColorStop(0.5,'#4d85a8');
+    grd.addColorStop(1,'#2a5070');
+    ctx.beginPath();
+    ctx.arc(cx+pupilOffset,cy,irisR,0,Math.PI*2);
+    ctx.fillStyle=grd;
+    ctx.fill();
+
+    // Iris texture lines
+    for(let i=0;i<18;i++){
+      const ang=i*Math.PI*2/18;
+      ctx.beginPath();
+      ctx.moveTo(cx+pupilOffset+irisR*0.3*Math.cos(ang),cy+irisR*0.3*Math.sin(ang));
+      ctx.lineTo(cx+pupilOffset+irisR*0.95*Math.cos(ang),cy+irisR*0.95*Math.sin(ang));
+      ctx.strokeStyle='rgba(0,0,0,0.15)';
+      ctx.lineWidth=1;
+      ctx.stroke();
+    }
+
+    // Pupil (dilates with time)
+    const pupilR=irisR*(0.38+Math.sin(t*0.2)*0.06);
+    ctx.beginPath();
+    ctx.arc(cx+pupilOffset,cy,pupilR,0,Math.PI*2);
+    ctx.fillStyle='#111';
+    ctx.fill();
+
+    // Light reflection in pupil
+    ctx.beginPath();
+    ctx.arc(cx+pupilOffset+pupilR*0.25,cy-pupilR*0.3,pupilR*0.18,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,0.8)';
+    ctx.fill();
+
+    // Incoming light rays
+    const numRays=7;
+    const rayStartX=cw*0.04;
+    const wls=[410,450,480,520,560,600,660];
+    for(let i=0;i<numRays;i++){
+      const pct=(i+0.5)/numRays;
+      const rayY=cy-eyeH*0.28+pct*eyeH*0.56;
+      // ray start
+      const targetX=cx+pupilOffset-irisR*0.6+i*4;
+      const targetY=cy-pupilR*0.4+i*pupilR*0.14;
+      const [r,g,b]=wlToRGB(wls[i]);
+      // pulsing alpha
+      const alpha=0.5+0.3*Math.sin(t*1.2+i*0.5);
+
+      ctx.beginPath();
+      ctx.moveTo(rayStartX,rayY);
+      ctx.quadraticCurveTo(cx-irisR*1.2,rayY+(targetY-rayY)*0.3,targetX,targetY);
+      ctx.strokeStyle=`rgba(${r},${g},${b},${alpha})`;
+      ctx.lineWidth=2.5;
+      ctx.stroke();
+    }
+
+    // Labels
+    ctx.font='500 11px DM Sans,sans-serif';
+    ctx.fillStyle='rgba(60,60,80,0.7)';
+    ctx.textAlign='center';
+
+    // Cornea label
+    ctx.fillText('Cornea',cx-eyeW/2+14,cy-eyeH/2-8);
+    ctx.beginPath();
+    ctx.moveTo(cx-eyeW/2+14,cy-eyeH/2-4);
+    ctx.lineTo(cx-eyeW/2+30,cy-eyeH/2+18);
+    ctx.strokeStyle='rgba(60,60,80,0.3)';
+    ctx.lineWidth=1;
+    ctx.stroke();
+
+    // Pupil label
+    ctx.fillText('Pupil',cx+pupilOffset,cy+pupilR+18);
+
+    // Iris label
+    ctx.fillText('Iris',cx+pupilOffset+irisR+14,cy-10);
+
+    // Retina label
+    ctx.fillText('Retina →',cx+eyeW/2-4,cy);
+
+    // Photon particles flying in
+    const pCount=6;
+    for(let i=0;i<pCount;i++){
+      const phase=(t*0.8+i/pCount)%1;
+      const px=lerp(rayStartX,cx-irisR,phase);
+      const py=cy-eyeH*0.15+i*(eyeH*0.06);
+      const wl2=380+i*(320/pCount);
+      const [pr,pg,pb]=wlToRGB(wl2);
+      ctx.beginPath();
+      ctx.arc(px,py,3.5,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${pr},${pg},${pb},${(1-phase)*0.9})`;
+      ctx.fill();
+    }
+
+    t+=0.02;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ═══════════════════════════════════════════════
+// REFRACTION / PRISM INTERACTIVE
+// ═══════════════════════════════════════════════
+(function(){
+  const canvas=document.getElementById('refraction-canvas');
+  const ctx=canvas.getContext('2d');
+  let t=0, W, H, clickAngle=null;
+
+  function resize(){
+    const r=canvas.getBoundingClientRect();
+    W=canvas.width=r.width*devicePixelRatio;
+    H=canvas.height=r.height*devicePixelRatio;
+    ctx.scale(devicePixelRatio,devicePixelRatio);
+  }
+  resize();
+  window.addEventListener('resize',()=>{ctx.resetTransform();resize();});
+
+  canvas.addEventListener('click',(e)=>{
+    const r=canvas.getBoundingClientRect();
+    const mx=(e.clientX-r.left)/r.width;
+    const my=(e.clientY-r.top)/r.height;
+    // angle from center
+    clickAngle=Math.atan2(my-0.5,mx-0.5);
+  });
+  canvas.addEventListener('touchstart',(e)=>{
+    const r=canvas.getBoundingClientRect();
+    const mx=(e.touches[0].clientX-r.left)/r.width;
+    const my=(e.touches[0].clientY-r.top)/r.height;
+    clickAngle=Math.atan2(my-0.5,mx-0.5);
+  },{passive:true});
+
+  function draw(){
+    const cw=W/devicePixelRatio, ch=H/devicePixelRatio;
+    ctx.clearRect(0,0,cw,ch);
+
+    // slow-rotating angle if no click
+    const baseAngle = clickAngle!==null ? clickAngle : t*0.3;
+    const incidentAngle = Math.PI/2 + Math.sin(baseAngle)*0.4;
+
+    // Prism
+    const tx=cw/2, ty=ch*0.12;
+    const tw=cw*0.22, th=ch*0.7;
+    ctx.beginPath();
+    ctx.moveTo(tx, ty);
+    ctx.lineTo(tx-tw, ty+th);
+    ctx.lineTo(tx+tw, ty+th);
+    ctx.closePath();
+    const grd=ctx.createLinearGradient(tx-tw,ty,tx+tw,ty+th);
+    grd.addColorStop(0,'rgba(200,210,235,0.5)');
+    grd.addColorStop(1,'rgba(180,195,225,0.3)');
+    ctx.fillStyle=grd;
+    ctx.fill();
+    ctx.strokeStyle='rgba(120,140,200,0.4)';
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+
+    // Prism label
+    ctx.fillStyle='rgba(80,90,130,0.6)';
+    ctx.font='500 11px DM Sans,sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText('Glass Prism',tx,ty+th/2+6);
+
+    // Incoming white beam — hits left face
+    const hitX=tx-tw*0.1;
+    const hitY=ty+th*0.5;
+    const beamLen=cw*0.3;
+    const bx=hitX-beamLen*Math.cos(incidentAngle);
+    const by=hitY-beamLen*Math.sin(incidentAngle);
+
+    // White beam
+    ctx.beginPath();
+    ctx.moveTo(bx,by);
+    ctx.lineTo(hitX,hitY);
+    ctx.strokeStyle='rgba(180,180,200,0.9)';
+    ctx.lineWidth=5;
+    ctx.stroke();
+
+    // "White" label
+    ctx.fillStyle='rgba(100,100,130,0.7)';
+    ctx.font='bold 10px JetBrains Mono,monospace';
+    ctx.textAlign='center';
+    ctx.fillText('WHITE LIGHT',(bx+hitX)/2-15,(by+hitY)/2-14);
+
+    // Exit point on right face
+    const exitX=tx+tw*0.05;
+    const exitY=ty+th*0.8;
+
+    // Refracted rays (rainbow)
+    const wls=[410,440,470,500,540,570,600,630,665];
+    const spreadBase=0.55;
+    wls.forEach((wl,i)=>{
+      const spread=spreadBase+(wl-410)/320*0.35;
+      const rayAng=-Math.PI/8-spread*0.4+i*(spread*0.9)/(wls.length-1);
+      const rayLen=cw*0.4;
+      const ex=exitX+Math.cos(rayAng)*rayLen;
+      const ey=exitY+Math.sin(rayAng)*rayLen;
+      const [r,g,b]=wlToRGB(wl);
+
+      // Glow
+      ctx.beginPath();
+      ctx.moveTo(exitX,exitY);
+      ctx.lineTo(ex,ey);
+      ctx.strokeStyle=`rgba(${r},${g},${b},0.12)`;
+      ctx.lineWidth=14;
+      ctx.stroke();
+
+      // Ray
+      ctx.beginPath();
+      ctx.moveTo(exitX,exitY);
+      ctx.lineTo(ex,ey);
+      ctx.strokeStyle=`rgba(${r},${g},${b},0.9)`;
+      ctx.lineWidth=2.5;
+      ctx.stroke();
+    });
+
+    // Internal refraction line (inside prism)
+    ctx.beginPath();
+    ctx.moveTo(hitX,hitY);
+    ctx.lineTo(exitX,exitY);
+    ctx.strokeStyle='rgba(150,160,200,0.25)';
+    ctx.lineWidth=4;
+    ctx.setLineDash([4,3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Dots at hit/exit
+    [{ x:hitX,y:hitY},{x:exitX,y:exitY}].forEach(p=>{
+      ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);
+      ctx.fillStyle='rgba(255,255,255,0.95)';ctx.fill();
+      ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);
+      ctx.fillStyle='rgba(100,100,180,0.8)';ctx.fill();
+    });
+
+    // Wavelength label
+    ctx.font='500 10px JetBrains Mono,monospace';
+    ctx.textAlign='left';
+    ctx.fillStyle=wlToCSS(410);
+    ctx.fillText('380 nm (Violet)',exitX+cw*0.35-10,exitY+20);
+    ctx.fillStyle=wlToCSS(665);
+    ctx.fillText('700 nm (Red)',exitX+cw*0.35-10,exitY+ch*0.28);
+
+    t+=0.01;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ═══════════════════════════════════════════════
+// INTERSECTION OBSERVER — fade in
+// ═══════════════════════════════════════════════
+const obs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      obs.unobserve(e.target);
+    }
+  });
+},{threshold:0.12});
+document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
